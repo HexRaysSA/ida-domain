@@ -227,6 +227,10 @@ class Instructions(DatabaseEntity):
         """
         Retrieves instructions between the specified addresses.
 
+        Yields the code items that start in the range. Data items, such as strings,
+        jump tables or alignment, are skipped, and so is an instruction that `start`
+        falls inside.
+
         Args:
             start: Start of the address range.
             end: End of the address range.
@@ -248,7 +252,10 @@ class Instructions(DatabaseEntity):
         current = start
         while current < end:
             insn = insn_t()
-            if ida_ua.decode_insn(insn, current) > 0:
+            if (
+                ida_bytes.is_code(ida_bytes.get_flags(current))
+                and ida_ua.decode_insn(insn, current) > 0
+            ):
                 yield insn
             # Move to next instruction for next call
             next_addr = ida_bytes.next_head(current, end)
