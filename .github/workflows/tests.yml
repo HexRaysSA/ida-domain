@@ -184,7 +184,42 @@ jobs:
           name: test-results-and-coverage-ida-${{ matrix.ida_version.version }}
           path: |
             test-results.xml
+            .coverage
             coverage.xml
             htmlcov/
             ida.log
+          include-hidden-files: true
           retention-days: 30
+
+  coverage:
+    runs-on: ubuntu-latest
+    needs: test
+    # Report coverage from the newest IDA only. Runs even if some tests failed,
+    # as long as the test job actually ran.
+    if: ${{ !cancelled() && needs.test.result != 'skipped' && github.event_name != 'workflow_dispatch' }}
+    name: Coverage report
+    permissions:
+      contents: write # Push the badge and HTML report to the coverage data branch
+      pull-requests: write # Post and update the coverage comment on PRs
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Download coverage data (IDA 9.5)
+        uses: actions/download-artifact@v8
+        with:
+          name: test-results-and-coverage-ida-9.5
+
+      - name: Coverage comment and badge
+        uses: py-cov-action/python-coverage-comment-action@07249dd712cd2464873eb8a59a24f97fd281e76f # v4.6
+        with:
+          GITHUB_TOKEN: ${{ github.token }}
+          # On merges to main: update the badge and HTML report on the
+          # python-coverage-comment-action-data branch. On PRs: post a comment.
+          ACTIVITY: ${{ (github.event_name == 'push' && github.ref_name == 'main') && 'save_coverage_data_files' || 'process_pr' }}
+          # Badge colours only; nothing fails on low coverage.
+          MINIMUM_GREEN: 85
+          MINIMUM_ORANGE: 70

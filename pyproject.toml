@@ -74,6 +74,7 @@ dev = [
 
 [tool.coverage.run]
 source = ["ida_domain", "./ida_domain"]
+relative_files = true
 
 [tool.semantic_release]
 version_toml = ["pyproject.toml:project.version"]
