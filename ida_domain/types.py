@@ -1349,10 +1349,10 @@ class EnumBuilder:
             DatabaseError: If enum creation or saving fails.
 
         Warning:
-            Enum member names are unique within a type library. With
-            ``replace=True``, a member name that another enum in ``library``
-            already uses is taken away from that enum. An enum that loses all
-            its members becomes a typedef of this one.
+            Before IDA 9.6, enum member names are unique within a type library:
+            with ``replace=True``, a member name that another enum already uses
+            is taken away from that enum, and an enum left empty becomes a
+            typedef of this one.
         """
         result = self.build()
         if library is None:
