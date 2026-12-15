@@ -176,6 +176,7 @@ def test_operand_display(test_env):
     assert op.display_as(OperandFormat.NUMBER) is True
     assert operand_text(insn) == '3Ch'
     assert op.display_as(OperandFormat.OFFSET, 0) is True
+    db.auto_analysis.wait()
     assert 'offset' in db.instructions.get_disassembly(insn)
     with pytest.raises(InvalidParameterError):
         op.display_as('bogus')
