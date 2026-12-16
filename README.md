@@ -3,6 +3,7 @@
 [![PyPI version](https://badge.fury.io/py/ida-domain.svg)](https://badge.fury.io/py/ida-domain)
 [![Python Support](https://img.shields.io/pypi/pyversions/ida-domain.svg)](https://pypi.org/project/ida-domain/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Coverage](https://raw.githubusercontent.com/HexRaysSA/ida-domain/python-coverage-comment-action-data/badge.svg)](https://htmlpreview.github.io/?https://github.com/HexRaysSA/ida-domain/blob/python-coverage-comment-action-data/htmlcov/index.html)
 
 The IDA Domain API is a new open-source Python API designed to make scripting in IDA simpler, more consistent, and more natural.
 
