@@ -1,5 +1,6 @@
 import ida_bytes
 import ida_lines
+import ida_ua
 import ida_xref
 import pytest
 from conftest import min_ida_version
@@ -15,10 +16,16 @@ def test_instruction(test_env):
     count = 0
     for _ in db.instructions:
         count += 1
-    assert count == 197
+    assert count == 189
 
     instructions = list(db.instructions.get_all())
-    assert len(instructions) == 197
+    assert len(instructions) == 189
+    assert all(db.heads.is_code(insn.ea) for insn in instructions)
+
+    # The bytes of the string `hello` decode as an instruction, but it is data
+    assert db.heads.is_data(0x3D4)
+    assert ida_ua.decode_insn(ida_ua.insn_t(), 0x3D4) > 0
+    assert list(db.instructions.get_between(0x3D4, 0x3D4 + db.heads.size(0x3D4))) == []
 
     instruction = db.instructions.get_at(0xD6)
     assert instruction is not None
@@ -55,8 +62,9 @@ def test_instruction(test_env):
     assert isinstance(operands[0], ida_domain.operands.RegisterOperand)
     assert isinstance(operands[1], ida_domain.operands.RegisterOperand)
 
+    # 0xD0 is the second byte of `push r15` at 0xCF, so the range starts inside it
     instructions = list(db.instructions.get_between(0xD0, 0xE0))
-    assert len(instructions) == 7
+    assert [insn.ea for insn in instructions] == [0xD1, 0xD4, 0xD6, 0xD9, 0xDB, 0xDF]
 
     instruction = db.instructions.get_at(0xD6)
     assert instruction is not None
