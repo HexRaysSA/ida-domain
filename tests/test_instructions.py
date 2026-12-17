@@ -333,21 +333,27 @@ def test_get_switch_thumb(tiny_switch_thumb_env):
     assert switch.target_of(0) is None
     assert _callee(db, switch.default_ea) == 'no_default_0'
 
-    # IDA doesn't see the ADDS that biases the index here, so it reports table
-    # indices (0..6) instead of -3..3. Fails once IDA recognizes the bias.
-    switch = _switch_in(db, 'negative')
-    assert switch.low_case == 0
-    assert _calls_by_value(db, switch) == {
-        0: 'negative_m3',
-        1: 'negative_m2',
-        2: 'negative_m1',
-        3: 'negative_0',
-        4: 'negative_1',
-        5: 'negative_2',
-        6: 'negative_3',
-    }
-
     assert _check_get_switches(db) == 3
+
+
+@min_ida_version('9.6')
+def test_get_switch_thumb_negative(tiny_switch_thumb_env):
+    db = tiny_switch_thumb_env
+
+    switch = _switch_in(db, 'negative')
+    assert switch.element_size == 1
+    assert switch.low_case == -3
+    assert _calls_by_value(db, switch) == {
+        -3: 'negative_m3',
+        -2: 'negative_m2',
+        -1: 'negative_m1',
+        0: 'negative_0',
+        1: 'negative_1',
+        2: 'negative_2',
+        3: 'negative_3',
+    }
+    assert switch.target_of(-4) is None
+    assert _callee(db, switch.default_ea) == 'negative_default'
 
 
 # IDA 9.2 and 9.3 find no switch in this DEX; 9.1 exits while loading it
